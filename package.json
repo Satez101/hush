@@ -1,0 +1,38 @@
+{
+  "name": "hush",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hush finds the secrets in your code and its git history before you make it public.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev -p 3300",
+    "build": "next build",
+    "start": "next start -p 3300",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings scripts/test-engine.ts && node --experimental-strip-types --no-warnings scripts/test-folder.ts",
+    "scan": "node --experimental-strip-types --no-warnings scripts/scan-dir.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource-variable/host-grotesk": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "@fontsource/redaction": "^5.3.2",
+    "@fontsource/redaction-100": "^5.3.2",
+    "@fontsource/redaction-35": "^5.3.2",
+    "buffer": "^6.0.3",
+    "fflate": "^0.8.4",
+    "ignore": "^7.0.17",
+    "isomorphic-git": "^1.45.10",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
