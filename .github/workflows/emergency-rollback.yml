@@ -1,0 +1,37 @@
+# EMERGENCY ONLY. Puts main back to the version submitted at the 48-hour hack
+# (branch backup/pre-semifinal). Vercel then redeploys that version.
+# Run it from GitHub: Actions → "Emergency rollback" → Run workflow → type ROLLBACK.
+# To undo the rollback: run "Emergency rollback" again with target = experiment/semifinal.
+name: Emergency rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type ROLLBACK to confirm"
+        required: true
+      target:
+        description: "Branch to put on main"
+        required: true
+        default: "backup/pre-semifinal"
+        type: choice
+        options:
+          - backup/pre-semifinal
+          - experiment/semifinal
+
+permissions:
+  contents: write
+
+jobs:
+  rollback:
+    if: ${{ inputs.confirm == 'ROLLBACK' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Point main at ${{ inputs.target }}
+        run: |
+          git fetch origin "${{ inputs.target }}"
+          git push --force origin "FETCH_HEAD:refs/heads/main"
+          echo "main is now $(git rev-parse --short FETCH_HEAD) from ${{ inputs.target }}. Vercel will redeploy in 1-2 minutes."
