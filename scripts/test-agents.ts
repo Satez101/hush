@@ -125,6 +125,19 @@ try {
   }
 }
 
+// One-click examples: each shows a different arm of Hush.
+{
+  const { examples } = await import("../src/engine/sources/examples.ts");
+  const { scanPaste } = await import("../src/engine/sources/demo.ts");
+  const want: Record<string, string> = { vibe: "block", mcp: "block", razorpay: "block", flask: "block", firebase: "check" };
+  for (const e of examples()) {
+    const r = await scanPaste(e.text, e.path);
+    ok(r.verdict === want[e.id], `example "${e.label}" gives ${want[e.id]}`);
+  }
+  const vibe = await scanPaste(examples()[0].text, examples()[0].path);
+  ok(vibe.issues.every((i) => i.clientSide), "vibe-coded example flags keys that ship to browsers");
+}
+
 if (failed) {
   console.log(`\n${failed} failed`);
   process.exit(1);

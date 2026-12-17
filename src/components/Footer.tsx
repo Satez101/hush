@@ -32,13 +32,18 @@ export function Footer() {
               <li><a href="https://rackitup.karmaenterprises.tech" target="_blank" rel="noreferrer">Rack It Up 2026</a></li>
               <li><a href="https://oxcode.ai" target="_blank" rel="noreferrer">Fix with OxCode</a></li>
             </ul>
+            <h4 style={{ marginTop: 22 }}>Made by</h4>
+            <ul>
+              <li><a href="https://satejpatil.in" target="_blank" rel="noreferrer">Satej Patil ↗</a></li>
+              <li>Ojas Mali</li>
+            </ul>
           </div>
         </div>
         <div className="footer__big" aria-hidden>
           hush<span className="bar" />
         </div>
         <div className="footer__base">
-          <span>Built in 48 hours by Team Apliss for Rack It Up 2026 · Developer Tools &amp; Infra</span>
+          <span>Built by Team Apliss (<a href="https://satejpatil.in" target="_blank" rel="noreferrer">Satej Patil</a> &amp; Ojas Mali) for Rack It Up 2026 · Developer Tools &amp; Infra</span>
           <span>Hush never stores, sends or logs your secrets.</span>
         </div>
       </div>

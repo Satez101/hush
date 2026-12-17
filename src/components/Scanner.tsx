@@ -1,5 +1,7 @@
 "use client";
 
+import { examples, type Example } from "@/engine/sources/examples.ts";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Report } from "@/engine/types.ts";
 import { ReportView } from "./ReportView";
@@ -27,6 +29,7 @@ export function Scanner() {
   const [site, setSite] = useState("");
   const [consent, setConsent] = useState(false);
   const [paste, setPaste] = useState("");
+  const [example, setExample] = useState<Example | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
   const lastPhase = useRef("");
 
@@ -69,6 +72,8 @@ export function Scanner() {
     const t = q.get("tab") as Tab | null;
     if (t && TABS.some((x) => x.id === t)) setTab(t);
     if (q.get("demo") === "1") runDemo();
+    const ex = examples().find((x) => x.id === q.get("example"));
+    if (ex) loadExample(ex);
     const r = q.get("repo");
     if (r) {
       setTab("repo");
@@ -128,10 +133,18 @@ export function Scanner() {
     const t = setTimeout(async () => {
       const { scanPaste } = await import("@/engine/sources/demo.ts");
       setError(null);
-      setReport(await scanPaste(paste));
+      const ex = example && example.text === paste ? example : null;
+      const r = await scanPaste(paste, ex ? ex.path : undefined);
+      setReport(ex ? { ...r, target: `${ex.label} · ${ex.path}` } : r);
     }, 220);
     return () => clearTimeout(t);
-  }, [paste, tab]);
+  }, [paste, tab, example]);
+
+  const loadExample = (ex: Example) => {
+    setTab("paste");
+    setExample(ex);
+    setPaste(ex.text);
+  };
 
   const pct = progress?.total ? Math.round(((progress.done ?? 0) / progress.total) * 100) : null;
 
@@ -224,6 +237,22 @@ export function Scanner() {
 
         {tab === "paste" && (
           <div className="form">
+            <div className="examples" role="group" aria-label="Real-world examples">
+              <span className="examples__label mono">Try a real-world example</span>
+              <div className="examples__row">
+                {examples().map((ex) => (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    className={`example${example?.id === ex.id && example.text === paste ? " is-on" : ""}`}
+                    onClick={() => loadExample(ex)}
+                  >
+                    <span className="example__name">{ex.label}</span>
+                    <span className="example__who">{ex.who}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <label className="field">
               <span className="field__label">Paste a .env file or any code</span>
               <textarea

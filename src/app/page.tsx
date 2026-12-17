@@ -33,6 +33,51 @@ const STATS = [
   },
 ];
 
+const WHO = [
+  {
+    tag: "Students & hackathon teams",
+    title: "Before you hit “Make public”.",
+    body: "Your repo goes on the CV, the hackathon form and LinkedIn. Hush checks the code and every old commit in seconds, in the browser.",
+    href: "/scan?tab=paste&example=flask",
+    go: "Try: a college Flask project",
+  },
+  {
+    tag: "People who build with AI",
+    title: "Vibe-coded? Check it.",
+    body: "Agents paste keys into client code and MCP configs. Hush shows what ships to every visitor's browser, and guards the agent itself.",
+    href: "/scan?tab=paste&example=vibe",
+    go: "Try: a vibe-coded Next.js app",
+  },
+  {
+    tag: "Small businesses & freelancers",
+    title: "Payments, SMS, customers.",
+    body: "A leaked Razorpay secret or MSG91 key is real money. Hush knows the Indian stack and links the exact page to revoke it.",
+    href: "/scan?tab=paste&example=razorpay",
+    go: "Try: a Razorpay checkout",
+  },
+  {
+    tag: "Teams sharing AI tools",
+    title: "The new leak: .mcp.json.",
+    body: "Teams commit MCP configs so everyone gets the same tools, and the GitHub or Notion token goes with them. Hush reads 9 AI tools' configs.",
+    href: "/scan?tab=paste&example=mcp",
+    go: "Try: a Cursor MCP config",
+  },
+  {
+    tag: "Organisers, colleges & mentors",
+    title: "Check every submission.",
+    body: "Paste any public repo or live link from a submission and see in a minute whether the team leaked a key, before the judges' links go public.",
+    href: "/scan?tab=repo",
+    go: "Scan a GitHub repo",
+  },
+  {
+    tag: "Everyone who panicked once",
+    title: "Leaked a key? Breathe.",
+    body: "The 15-minute playbook: revoke first, check the damage, move it to the environment, clean the history. With the revoke page for every provider.",
+    href: "/playbook",
+    go: "Open the playbook",
+  },
+];
+
 const WAYS = [
   {
     n: "01",
@@ -336,6 +381,33 @@ export default function Home() {
               ● hush_check_staged{"  "}<span className="t-c">✓ nothing found</span>{"\n"}
               ● Bash(git commit -m &quot;github login&quot;)
             </pre>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Who it's for ───────────────────────────────── */}
+      <section className="section who-sec">
+        <div className="wrap">
+          <div className="section-head reveal">
+            <span className="eyebrow">Who it&apos;s for</span>
+            <h2 className="h2">
+              Anyone who ships code
+              <br />
+              with a <em>key</em> in it.
+            </h2>
+            <p className="lede">Pick the one that sounds like you. Every card opens a real-world example, scanned in one click.</p>
+          </div>
+          <div className="who__grid">
+            {WHO.map((w, i) => (
+              <Link href={w.href} className="who reveal" key={w.tag} style={{ transitionDelay: `${(i % 3) * 80}ms` }}>
+                <span className="who__tag mono">{w.tag}</span>
+                <h3>{w.title}</h3>
+                <p>{w.body}</p>
+                <span className="who__go">
+                  {w.go} <span aria-hidden>→</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
