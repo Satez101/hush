@@ -1076,3 +1076,17 @@
 .kit, .kit__sec, .report, .scanner { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1080px) { .report__layout { grid-template-columns: minmax(0, 1fr); } }
 .kit__sec > .btn { justify-self: start; }
+
+/* For AI agents */
+.agent-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
+.agent-tool { border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.agent-tool h3 { font-size: 16px; font-weight: 500; margin: 8px 0 8px; color: var(--text); }
+.agent-tool p { color: var(--text-2); margin: 0; font-size: 15px; line-height: 1.5; }
+.agents-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.agents-diff > div { min-width: 0; }
+.agents-diff > div:first-child .play__when { color: var(--text-2); }
+.agents-diff pre { overflow-x: auto; }
+@media (max-width: 720px) { .agents-diff { grid-template-columns: 1fr; } }
+/* Long code blocks scroll inside the step instead of widening the page on phones. */
+.play__step > div { min-width: 0; }
+@media (max-width: 720px) { .play__step { grid-template-columns: 1fr; gap: 8px; } }

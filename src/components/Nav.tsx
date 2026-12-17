@@ -8,6 +8,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const LINKS = [
   { href: "/scan", label: "Scan" },
   { href: "/rules", label: "What it finds" },
+  { href: "/agents", label: "For AI agents" },
   { href: "/playbook", label: "Leaked a key?" },
   { href: "/how", label: "How it works" },
 ];

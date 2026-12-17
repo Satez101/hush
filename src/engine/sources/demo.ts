@@ -36,6 +36,8 @@ export function demoKeys() {
     mongoPass: pick(ALNUM, 16),
     github: ["gh", "p_", pick(ALNUM, 36)].join(""),
     telegram: `${pick(D, 10)}:${["A", "A"].join("")}${pick(URLSAFE, 33)}`,
+    linear: ["lin", "api", pick(ALNUM, 40)].join("_"),
+    mcpInternal: pick(ALNUM, 32),
   };
 }
 
@@ -114,6 +116,21 @@ TELEGRAM_BOT_TOKEN=${k.telegram}
     "src/lib/payments.ts": commits[1].files["src/lib/payments.ts"],
     ".env": commits[2].files[".env"],
     ".gitignore": "node_modules\n.next\n",
+    ".mcp.json": `{
+  "mcpServers": {
+    "linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "headers": { "Authorization": "Bearer ${k.linear}" }
+    },
+    "menu-db": {
+      "command": "npx",
+      "args": ["-y", "chai-menu-mcp"],
+      "env": { "MENU_ADMIN_TOKEN": "${k.mcpInternal}" }
+    }
+  }
+}
+`,
     "src/app/page.tsx": `"use client";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 

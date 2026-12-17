@@ -9,8 +9,9 @@
     "build": "next build",
     "start": "next start -p 3300",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --no-warnings scripts/test-engine.ts && node --experimental-strip-types --no-warnings scripts/test-folder.ts",
-    "scan": "node --experimental-strip-types --no-warnings scripts/scan-dir.ts"
+    "test": "node --experimental-strip-types --no-warnings scripts/test-engine.ts && node --experimental-strip-types --no-warnings scripts/test-folder.ts && node --experimental-strip-types --no-warnings scripts/test-agents.ts",
+    "scan": "node --experimental-strip-types --no-warnings scripts/scan-dir.ts",
+    "mcp": "node --experimental-strip-types --no-warnings scripts/mcp.ts"
   },
   "engines": {
     "node": ">=20"

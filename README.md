@@ -35,18 +35,46 @@ The **fix kit** writes:
 
 ## Detection
 
-54 provider rules + 5 file rules, including the ones Indian teams use every day: Razorpay, Cashfree, PhonePe / Paytm / PayU salts, MSG91, alongside OpenAI, Anthropic, Gemini, Groq, Supabase, Firebase, MongoDB, AWS, GitHub, Stripe, Telegram and more.
+56 provider rules + 6 file rules, including the ones Indian teams use every day: Razorpay, Cashfree, PhonePe / Paytm / PayU salts, MSG91, alongside OpenAI, Anthropic, Gemini, Groq, Supabase, Firebase, MongoDB, AWS, GitHub, Stripe, Telegram and more, plus tokens inside AI agent and MCP configs (`.mcp.json`, `.cursor/mcp.json`, Claude Code, VS Code, Windsurf, Cline, Gemini CLI, Kiro, Continue).
 
 Pipeline: keyword prefilter → provider pattern → entropy → context (e.g. a Google key next to `authDomain` is a public Firebase key, next to `GoogleGenerativeAI` it is a Gemini key; JWTs are decoded to tell a Supabase `anon` key from `service_role`) → one issue per unique secret across files and commits → verdict.
 
 Public-by-design keys (Firebase web keys, Supabase anon keys, Razorpay key IDs) are labelled as such instead of raising alarms. Keys in files covered by `.gitignore` are marked safe.
+
+## For AI agents
+
+Coding agents now write most of the code, and they paste the key you gave them straight into the file. Hush plugs into the agent itself.
+
+**MCP server** (`scripts/mcp.ts`, stdio, no network, no extra dependencies). Three tools:
+
+| Tool | When the agent calls it |
+|---|---|
+| `hush_check_staged` | Before every commit: scans `git diff --cached`, so a key never enters history |
+| `hush_scan_project` | Before going public: files plus every commit on every branch |
+| `hush_check_content` | Before writing a file: checks the text against the target path |
+
+```bash
+claude mcp add hush -- node --experimental-strip-types --no-warnings /path/to/hush/scripts/mcp.ts
+```
+
+**Guardrail hook** (`scripts/agent-hook.ts`), a Claude Code `PreToolUse` hook. MCP lets the agent ask; the hook makes it binding. A `Write`/`Edit` that puts a key into code, or a `git commit`/`git push` with a key staged, is blocked (exit 2) and the agent gets a redacted explanation so it fixes it itself. Writing the key into a git-ignored `.env` is allowed, because that is the fix.
+
+```json
+{ "hooks": { "PreToolUse": [ { "matcher": "Bash|Write|Edit|MultiEdit",
+  "hooks": [ { "type": "command", "command": "node --experimental-strip-types --no-warnings /path/to/hush/scripts/agent-hook.ts" } ] } ] } }
+```
+
+**The new leak surface.** Teams commit `.mcp.json` so everyone shares the same tools, and the GitHub, Notion or Linear token in its `env` or `headers` block goes with it. Hush reads MCP and agent configs for 9 AI tools, accepts `${VAR}` / `${env:VAR}` references, and flags personal files such as `.claude/settings.local.json` and Aider chat history.
+
+Every agent-facing output is redacted. Lines marked `hush:allow` are skipped, and fingerprints listed in `.hushignore` are accepted risks.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev          # http://localhost:3300
-npm test             # engine tests + a real git-history test
+npm test             # engine, git-history, MCP server and hook tests
+npm run mcp          # start the MCP server on stdio
 npm run scan -- ../my-project   # the same engine from the command line
 ```
 

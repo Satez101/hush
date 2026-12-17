@@ -1,11 +1,11 @@
 // The core: find secrets in one piece of text.
 
-import { FILE_RULES, RULES } from "./rules.ts";
+import { AI_CONFIG, FILE_RULES, RULES } from "./rules.ts";
 import type { Hit, Rule, RuleContext, Severity } from "./types.ts";
 import { entropy, isPlaceholder, lineIndex, locate, MAX_FILE_BYTES, redactIn, toEnvName } from "./util.ts";
 
 // Specific rules claim a span first; broad ones only get what is left.
-const PRIORITY: Record<string, number> = { jwt: 1, "app-secret": 2, password: 3, "generic-secret": 4 };
+const PRIORITY: Record<string, number> = { jwt: 1, "app-secret": 2, "auth-header": 2.5, "mcp-config-secret": 2.6, password: 3, "generic-secret": 4 };
 const ORDERED: Rule[] = [...RULES].sort((a, b) => (PRIORITY[a.id] ?? 0) - (PRIORITY[b.id] ?? 0));
 const COMPILED = new Map<string, RegExp>();
 function compiled(rule: Rule): RegExp {
@@ -96,7 +96,7 @@ export function scanText(text: string, path: string): FileScan {
         line,
         col,
         snippet: snippetFor(lineText, col - 1, secret),
-        note: r.note,
+        note: r.note ?? (AI_CONFIG.test(path) ? `In an AI agent / MCP config (${path.split("/").pop()}). These files get committed for the team. Reference an environment variable instead of the value.` : undefined),
         publicByDesign: r.publicByDesign,
         envName: r.envName ?? (ctx.keyName && rule.category === "Generic" ? toEnvName(ctx.keyName) : rule.envName),
         keyName: ctx.keyName,

@@ -285,6 +285,61 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ─── AI agents ──────────────────────────────────── */}
+      <section className="section ox">
+        <div className="wrap ox__grid">
+          <div className="reveal">
+            <span className="eyebrow">New · For AI agents</span>
+            <h2 className="h2">
+              Your agent writes the code.
+              <br />
+              Now it <em>can&apos;t</em> leak the key.
+            </h2>
+            <p className="lede">
+              Coding agents paste the key you gave them straight into the file and commit in one step. Hush plugs into Claude Code, Cursor, VS Code and any MCP client, so the agent checks its own work, and a guardrail hook stops a leaking write or commit before it happens.
+            </p>
+            <ol className="ox__steps">
+              <li>
+                <span className="mono">1</span> MCP server: three tools the agent calls before it commits, publishes or writes a file.
+              </li>
+              <li>
+                <span className="mono">2</span> Guardrail hook: a key headed for code or git history is blocked. A git-ignored .env is allowed.
+              </li>
+              <li>
+                <span className="mono">3</span> The new leak: tokens inside .mcp.json and agent configs, for 9 AI tools.
+              </li>
+            </ol>
+            <p style={{ marginTop: 22 }}>
+              <Link href="/agents" className="btn btn--signal">
+                Set it up in 30 seconds <span aria-hidden>→</span>
+              </Link>
+            </p>
+          </div>
+          <div className="term reveal" aria-label="Example: Hush blocking an AI agent from writing a key into code">
+            <div className="term__bar">
+              <span className="doc__dots" aria-hidden>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="mono">claude — chai-chat</span>
+            </div>
+            <pre className="term__body mono">
+              <span className="t-p">&gt;</span> add github login, my token is ghp_pL…{"\n\n"}
+              ● Write(src/lib/github.ts){"\n"}
+              {"  "}<span className="t-p">⎿ Hush blocked this: this would write a</span>{"\n"}
+              {"    "}<span className="t-p">secret into src/lib/github.ts.</span>{"\n"}
+              {"    "}[critical] GitHub token ghp_pL••••j37H{"\n\n"}
+              ● Write(.env){"           "}<span className="t-c">✓ git-ignored</span>{"\n"}
+              ● Update(src/lib/github.ts){"\n"}
+              {"  "}<span className="t-c">✓ process.env.GITHUB_TOKEN</span>{"\n\n"}
+              ● hush_check_staged{"  "}<span className="t-c">✓ nothing found</span>{"\n"}
+              ● Bash(git commit -m &quot;github login&quot;)
+            </pre>
+          </div>
+        </div>
+      </section>
+
       {/* ─── Coverage ───────────────────────────────────── */}
       <section className="section cover">
         <div className="wrap">

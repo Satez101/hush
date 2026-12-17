@@ -3,9 +3,13 @@
 // Shapes are written already redacted, so this file never contains a full key.
 
 import type { Refined, Rule, RuleContext } from "./types.ts";
-import { decodeJwt, entropy, isPlaceholder } from "./util.ts";
+import { decodeJwt, entropy, isPlaceholder, toEnvName } from "./util.ts";
 
 const near = (ctx: RuleContext, re: RegExp) => re.test(ctx.around);
+
+/** Config files of AI coding agents and MCP clients (Claude Code, Cursor, VS Code, Windsurf, Cline, Gemini CLI, Kiro, Roo). */
+export const AI_CONFIG =
+  /(^|\/)(\.?mcp\.json|mcp_config\.json|mcp_settings\.json|cline_mcp_settings\.json|claude_desktop_config\.json|\.claude\/settings(\.local)?\.json|\.gemini\/settings\.json|\.kiro\/settings\/mcp\.json|\.continue\/config\.json)$/i;
 
 const dbRefine = (secret: string, ctx: RuleContext): Refined | false | undefined => {
   if (isPlaceholder(secret)) return false;
@@ -818,6 +822,54 @@ export const RULES: Rule[] = [
       return { envName: ctx.keyName ? undefined : "PASSWORD" };
     },
   },
+  // ───────────────────── AI agents and MCP configs ─────────────────────
+  // Teams commit .mcp.json and agent settings so everyone gets the same tools,
+  // and the token in the "env" or "headers" block goes along with it.
+  {
+    id: "mcp-config-secret",
+    name: "Token in an AI agent / MCP config",
+    provider: "AI agent config",
+    category: "AI",
+    severity: "high",
+    pattern: /"(?<k>[A-Za-z0-9_.-]{2,60})"\s*:\s*"(?<s>[^"\s]{12,400})"/g,
+    keywords: ['"env"', "headers", "mcpservers", '"servers"'],
+    what: "MCP and agent config files get committed so the whole team shares the same tools, and the token goes with them. Anyone who reads the repo can use it, often with the same access your AI agent has.",
+    envName: "MCP_TOKEN",
+    shape: '"GITHUB_TOKEN": "gh••••••••wXyZ"',
+    refine: (s, ctx) => {
+      if (!AI_CONFIG.test(ctx.path)) return false;
+      const k = ctx.keyName ?? "";
+      if (!/(key|token|secret|password|passwd|pass$|pat$|auth|credential|bearer|cookie|session)/i.test(k)) return false;
+      if (/^\$|^env:|\{\{/.test(s) || isPlaceholder(s)) return false;
+      if (/^(https?:)?\/\//.test(s) || /^[./~]/.test(s)) return false;
+      if (/(public|publishable|anon)/i.test(k)) return { severity: "info", publicByDesign: true };
+      return {
+        envName: /^[A-Z][A-Z0-9_]+$/.test(k) ? k : toEnvName(k),
+        note: `Found in ${ctx.path.split("/").pop()}. Reference an environment variable instead of the value: "\${${/^[A-Z][A-Z0-9_]+$/.test(k) ? k : toEnvName(k)}}" in Claude Code, "\${env:${/^[A-Z][A-Z0-9_]+$/.test(k) ? k : toEnvName(k)}}" in Cursor and VS Code.`,
+      };
+    },
+  },
+  {
+    id: "auth-header",
+    name: "Hard-coded Authorization header",
+    provider: "Unknown service",
+    category: "Auth",
+    severity: "high",
+    pattern: /["']?(?<k>Authorization|X-Api-Key|Api-Key|X-Auth-Token)["']?\s*:\s*["'`](?:Bearer|Token|Basic)?\s*(?<s>[A-Za-z0-9_\-.=+/]{20,400})["'`]/gi,
+    keywords: ["authorization", "api-key", "x-auth-token"],
+    minEntropy: 3.5,
+    what: "A login token written straight into a request header. Anyone who reads the code can call the service as you.",
+    envName: "API_TOKEN",
+    shape: '"Authorization": "Bearer Ab••••••••wXyZ"',
+    refine: (s, ctx) => {
+      if (isPlaceholder(s)) return false;
+      if (/\.(test|spec)\.|__tests__|fixtures?\/|(^|\/)(docs?|examples?)\/|\.mdx?$/i.test(ctx.path)) return false;
+      if (AI_CONFIG.test(ctx.path)) {
+        return { name: "Token in an AI agent / MCP config", provider: "AI agent config", note: `Found in the headers of ${ctx.path.split("/").pop()}. Load it from an environment variable instead.` };
+      }
+      return;
+    },
+  },
   {
     id: "generic-secret",
     name: "Possible secret",
@@ -882,6 +934,13 @@ export const FILE_RULES: FileRule[] = [
     name: "Credentials config",
     severity: "high",
     what: "Tool config files like this often hold login tokens for npm, PyPI, Docker or Git.",
+  },
+  {
+    id: "file-ai-personal",
+    test: /(^|\/)(\.claude\/settings\.local\.json|claude_desktop_config\.json|cline_mcp_settings\.json|\.codeium\/windsurf\/mcp_config\.json|\.aider\.conf\.yml|\.aider\.chat\.history\.md)$/,
+    name: "Personal AI agent file",
+    severity: "medium",
+    what: "A personal settings or chat-history file from an AI coding tool. These often hold tokens, local paths and pasted keys, and are not meant to be shared. Add it to .gitignore.",
   },
   {
     id: "file-database",
